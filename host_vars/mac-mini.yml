@@ -38,6 +38,7 @@ go_global_tools:
 enable_terraform: true
 terraform_default_versions:
   - "1.8.5"
+  - "1.14.8"
 
 opentofu_default_versions:
   - "1.7.0"
@@ -102,7 +103,9 @@ mcp_notion_api_token: "{{ lookup('env', 'NOTION_API_TOKEN') | default('', true) 
 
 # Adhoc command line utility tools 
 enable_utility: true
-utility_taps: []
+utility_taps:
+  - hashicorp/tap
+
 utility_packages:
   - git
   - gh
@@ -117,6 +120,7 @@ utility_packages:
   - zlib
   - rclone
   - rsync
+  - hashicorp/tap/packer
 
 # GUI tools
 enable_gui: true
@@ -132,3 +136,4 @@ gui_casks:
   - logi-options+
   - epic-games
   - steam
+  - wallspace

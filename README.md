@@ -20,7 +20,8 @@ This command automatically:
 
 ## Category-Based Architecture
 
-Launchpad is organized into clean, domain-specific modules with machine profile support:
+Launchpad is organized into clean, domain-specific modules with machine profile support.
+Modules are opt-in: no development, shell, container, cloud, GUI, or MCP tools are installed unless a host profile explicitly enables them.
 
 ```text
 launchpad/

@@ -6,6 +6,20 @@
 
   vars:
     profile: "{{ lookup('env', 'LAUNCHPAD_PROFILE') | default('', true) }}"
+    enable_ghostty: false
+    enable_shell: false
+    enable_utility: false
+    enable_gui: false
+    enable_python: false
+    enable_node: false
+    enable_go: false
+    enable_terraform: false
+    enable_containers: false
+    enable_k8s: false
+    enable_aws: false
+    enable_antigravity: false
+    enable_bitwarden: false
+    enable_mcp: false
 
   vars_files:
     - vars/shell.yml
@@ -51,70 +65,70 @@
   tasks:
     - name: Configure Ghostty Terminal
       ansible.builtin.include_tasks: tasks/terminal_ghostty.yml
-      when: enable_ghostty | default(true)
+      when: enable_ghostty
       tags: [terminal, ghostty, gui]
 
     - name: Configure Fish Shell
       ansible.builtin.include_tasks: tasks/shell_fish.yml
-      when: enable_shell | default(true)
+      when: enable_shell
       tags: [shell, fish, cli]
 
     - name: Configure Utility CLI Tools
       ansible.builtin.include_tasks: tasks/utility.yml
-      when: enable_utility | default(true)
+      when: enable_utility
       tags: [utility, cli]
 
     - name: Configure GUI Applications & Fonts
       ansible.builtin.include_tasks: tasks/gui.yml
-      when: enable_gui | default(true)
+      when: enable_gui
       tags: [gui, apps]
 
     - name: Configure Python with uv
       ansible.builtin.include_tasks: tasks/python.yml
-      when: enable_python | default(true)
+      when: enable_python
       tags: [python, dev, cli]
 
     - name: Configure Node.js with fnm
       ansible.builtin.include_tasks: tasks/node.yml
-      when: enable_node | default(true)
+      when: enable_node
       tags: [node, javascript, dev, cli]
 
     - name: Configure Go environment
       ansible.builtin.include_tasks: tasks/go.yml
-      when: enable_go | default(true)
+      when: enable_go
       tags: [go, dev, cli]
 
     - name: Configure Terraform, OpenTofu, and Terragrunt with tenv
       ansible.builtin.include_tasks: tasks/terraform.yml
-      when: enable_terraform | default(true)
+      when: enable_terraform
       tags: [terraform, iac, dev, cli]
 
     - name: Configure Docker and Container Management
       ansible.builtin.include_tasks: tasks/containers.yml
-      when: enable_containers | default(true)
+      when: enable_containers
       tags: [containers, docker, dev]
 
     - name: Configure Kubernetes Toolchain
       ansible.builtin.include_tasks: tasks/k8s.yml
-      when: enable_k8s | default(true)
+      when: enable_k8s
       tags: [k8s, kubernetes, dev, cli]
 
     - name: Configure AWS CLI
       ansible.builtin.include_tasks: tasks/aws.yml
-      when: enable_aws | default(true)
+      when: enable_aws
       tags: [aws, cloud, cli]
 
     - name: Configure Antigravity CLI
       ansible.builtin.include_tasks: tasks/antigravity.yml
-      when: enable_antigravity | default(true)
+      when: enable_antigravity
       tags: [antigravity, cli]
 
     - name: Configure Bitwarden CLI
       ansible.builtin.include_tasks: tasks/bitwarden.yml
-      when: enable_bitwarden | default(true)
+      when: enable_bitwarden
       tags: [bitwarden, cli]
 
     - name: Configure Model Context Protocol (MCP) Servers
       ansible.builtin.include_tasks: tasks/mcp.yml
-      when: enable_mcp | default(true)
+      when: enable_mcp
       tags: [mcp, ai]

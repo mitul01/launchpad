@@ -24,6 +24,8 @@ touch host_vars/$(hostname -s).yml
 
 ## Feature Toggles
 
+All modules are disabled by default. Opt into only the tools needed for a machine:
+
 You can selectively disable or enable modules in your profile:
 
 ```yaml
