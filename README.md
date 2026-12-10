@@ -32,6 +32,7 @@ launchpad/
 │
 ├── vars/
 │   ├── shell.yml        # Fish shell, Fisher plugins, Starship prompt & aliases
+│   ├── ssh.yml          # ~/.ssh directory, SSH key generation & ~/.ssh/config
 │   ├── utility.yml      # Everyday CLI utilities (git, gh, jq, yq, bat, eza, fzf, etc.)
 │   ├── gui.yml          # GUI apps & developer fonts (Sublime Text, JetBrainsMono)
 │   ├── python.yml       # Python toolchain (uv, ruff, pipx, yawsso, Python versions)
@@ -48,6 +49,7 @@ launchpad/
 ├── tasks/
 │   ├── terminal_ghostty.yml
 │   ├── shell_fish.yml
+│   ├── ssh.yml
 │   ├── utility.yml
 │   ├── gui.yml
 │   ├── python.yml
@@ -64,6 +66,7 @@ launchpad/
 └── templates/
     ├── fish/config.fish.j2
     ├── ghostty/config.j2
+    ├── ssh/config.j2
     ├── aws/config.j2
     └── mcp/mcp.json.j2
 ```
@@ -79,7 +82,7 @@ If you have already cloned the repository locally:
 ### 2. Updating Configuration
 To apply changes made to playbooks or variables directly:
 ```bash
-ansible-playbook -i inventory main.yml --ask-become-pass
+ansible-playbook -i inventory main.yml  # prompts once for your sudo password
 ```
 
 ---
@@ -149,6 +152,7 @@ Filter execution using `--tags` or `--skip-tags`:
 | :--- | :--- |
 | Terminal | `terminal`, `ghostty`, `gui` |
 | Shell | `shell`, `fish`, `cli` |
+| SSH | `ssh`, `cli` |
 | Utilities | `utility`, `cli` |
 | GUI Apps | `gui`, `apps` |
 | Python | `python`, `dev`, `cli` |

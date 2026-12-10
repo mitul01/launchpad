@@ -67,7 +67,7 @@ fi
 
 # 6. Run Ansible Playbook
 echo "Running Ansible Playbook..."
-"$ANSIBLE_PLAYBOOK" -i inventory main.yml --ask-become-pass "$@"
+"$ANSIBLE_PLAYBOOK" -i inventory main.yml "$@"
 
 echo "=========================================="
 echo " Setup complete!"

@@ -1,0 +1,37 @@
+---
+ssh_dir: "{{ ansible_facts['user_dir'] }}/.ssh"
+
+# Keys to generate in ssh_dir. Existing keys are never overwritten.
+# Example (set in host_vars):
+# ssh_keys:
+#   - name: id_ed25519_github        # file name inside ssh_dir
+#     type: ed25519                  # ed25519 (default), rsa, ecdsa
+#     comment: "me@example.com"
+#     size: 4096                     # optional, rsa/ecdsa only
+#     passphrase: "{{ lookup('env', 'SSH_KEY_PASSPHRASE') }}"  # optional
+ssh_keys: []
+
+# Whether to template ~/.ssh/config (an existing file is backed up first).
+ssh_manage_config: true
+
+# Include directives rendered at the top of ~/.ssh/config
+# (e.g. "~/.orbstack/ssh/config" when OrbStack is installed).
+ssh_config_includes: []
+
+# Options applied to "Host *".
+ssh_config_global:
+  AddKeysToAgent: true
+  UseKeychain: true
+  ServerAliveInterval: 60
+
+# Host blocks. Option names are rendered verbatim; booleans become yes/no
+# and list values repeat the option.
+# Example (set in host_vars):
+# ssh_config_hosts:
+#   - host: github.com
+#     options:
+#       HostName: github.com
+#       User: git
+#       IdentityFile: ~/.ssh/id_ed25519_github
+#       IdentitiesOnly: true
+ssh_config_hosts: []

@@ -1,0 +1,32 @@
+---
+- name: Ensure ~/.ssh directory exists
+  ansible.builtin.file:
+    path: "{{ ssh_dir }}"
+    state: directory
+    mode: '0700'
+
+- name: Generate SSH keys
+  community.crypto.openssh_keypair:
+    path: "{{ ssh_dir }}/{{ item.name }}"
+    type: "{{ item.type | default('ed25519') }}"
+    size: "{{ item.size | default(omit) }}"
+    comment: "{{ item.comment | default(omit) }}"
+    passphrase: "{{ item.passphrase | default(omit, true) }}"
+    mode: '0600'
+    backend: cryptography
+    regenerate: never
+  # Ansible's own Python ships cryptography + bcrypt, required for passphrase-protected keys
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  loop: "{{ ssh_keys }}"
+  loop_control:
+    label: "{{ item.name }}"
+  no_log: "{{ item.passphrase is defined }}"
+
+- name: Deploy templated ~/.ssh/config
+  ansible.builtin.template:
+    src: templates/ssh/config.j2
+    dest: "{{ ssh_dir }}/config"
+    mode: '0600'
+    backup: true
+  when: ssh_manage_config

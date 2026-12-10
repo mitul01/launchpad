@@ -1,0 +1,23 @@
+{% macro render_options(options) -%}
+{% for key, value in options.items() %}
+{% for v in (value if value is iterable and value is not string and value is not mapping else [value]) %}
+    {{ key }} {{ ('yes' if v else 'no') if v is boolean else v }}
+{% endfor %}
+{% endfor %}
+{%- endmacro %}
+# ~/.ssh/config - Managed by Ansible (Launchpad)
+
+{% for include in ssh_config_includes %}
+Include {{ include }}
+{% endfor %}
+{% if ssh_config_includes | length > 0 %}
+
+{% endif %}
+{% for entry in ssh_config_hosts %}
+Host {{ entry.host }}
+{{ render_options(entry.options | default({})) }}
+{% endfor %}
+{% if ssh_config_global | length > 0 %}
+Host *
+{{ render_options(ssh_config_global) }}
+{% endif %}

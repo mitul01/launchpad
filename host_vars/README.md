@@ -49,3 +49,37 @@ fish_environment_vars:
   EDITOR: "code"
   VISUAL: "code"
 ```
+
+## SSH Keys & Config
+
+Enable the SSH module to create `~/.ssh` (mode `0700`), generate keys, and template `~/.ssh/config` (the previous file is backed up). Existing keys are never overwritten.
+
+```yaml
+enable_ssh: true
+
+ssh_keys:
+  - name: id_ed25519_github
+    type: ed25519
+    comment: "me@example.com"
+    # passphrase: "{{ lookup('env', 'SSH_KEY_PASSPHRASE') }}"
+  - name: id_rsa_work
+    type: rsa
+    size: 4096
+
+# Keep includes added by other tools, e.g. OrbStack
+ssh_config_includes:
+  - ~/.orbstack/ssh/config
+
+ssh_config_hosts:
+  - host: github.com
+    options:
+      HostName: github.com
+      User: git
+      IdentityFile: ~/.ssh/id_ed25519_github
+      IdentitiesOnly: true
+
+# Override the "Host *" defaults, or set ssh_manage_config: false to leave ~/.ssh/config alone
+ssh_config_global:
+  AddKeysToAgent: true
+  UseKeychain: true
+```

@@ -4,10 +4,23 @@
   connection: local
   gather_facts: true
 
+  # Prompted here (instead of --ask-become-pass) so the password is also
+  # available to Homebrew's own sudo calls via SUDO_ASKPASS (e.g. .pkg casks).
+  vars_prompt:
+    - name: ansible_become_password
+      prompt: "sudo password"
+      private: true
+
+  environment:
+    SUDO_ASKPASS: "{{ playbook_dir }}/files/sudo_askpass.sh"
+    # HOMEBREW_ prefix is required: brew drops all other non-allowlisted env vars.
+    HOMEBREW_LAUNCHPAD_SUDO_PASSWORD: "{{ ansible_become_password | default('') }}"
+
   vars:
     profile: "{{ lookup('env', 'LAUNCHPAD_PROFILE') | default('', true) }}"
     enable_ghostty: false
     enable_shell: false
+    enable_ssh: false
     enable_utility: false
     enable_gui: false
     enable_python: false
@@ -23,6 +36,7 @@
 
   vars_files:
     - vars/shell.yml
+    - vars/ssh.yml
     - vars/utility.yml
     - vars/gui.yml
     - vars/python.yml
@@ -48,13 +62,27 @@
         homebrew_prefix: "{{ '/opt/homebrew' if brew_arm.stat.exists else '/usr/local' }}"
       tags: [always]
 
+    - name: Normalize profile name (accept "work" or "work.yml")
+      ansible.builtin.set_fact:
+        profile_name: "{{ profile | regex_replace('\\.ya?ml$', '') }}"
+      tags: [always]
+
+    - name: Fail if the requested profile does not exist
+      ansible.builtin.fail:
+        msg: "Profile '{{ profile }}' not found: expected host_vars/{{ profile_name }}.yml or .yaml"
+      when:
+        - profile_name | length > 0
+        - (playbook_dir ~ '/host_vars/' ~ profile_name ~ '.yml') is not file
+        - (playbook_dir ~ '/host_vars/' ~ profile_name ~ '.yaml') is not file
+      tags: [always]
+
     - name: Load machine-specific or profile host_vars
       ansible.builtin.include_vars:
         file: "{{ item }}"
       with_first_found:
         - files:
-            - "host_vars/{{ profile }}.yml"
-            - "host_vars/{{ profile }}.yaml"
+            - "host_vars/{{ profile_name }}.yml"
+            - "host_vars/{{ profile_name }}.yaml"
             - "host_vars/{{ ansible_facts['hostname'] }}.yml"
             - "host_vars/{{ ansible_facts['hostname'] }}.yaml"
             - "host_vars/default.yml"
@@ -72,6 +100,14 @@
       ansible.builtin.include_tasks: tasks/shell_fish.yml
       when: enable_shell
       tags: [shell, fish, cli]
+
+    - name: Configure SSH Directory, Keys, and Config
+      ansible.builtin.include_tasks:
+        file: tasks/ssh.yml
+        apply:
+          tags: [ssh, cli]
+      when: enable_ssh
+      tags: [ssh, cli]
 
     - name: Configure Utility CLI Tools
       ansible.builtin.include_tasks: tasks/utility.yml
