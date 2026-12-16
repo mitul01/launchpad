@@ -23,6 +23,11 @@ This command automatically:
 Launchpad is organized into clean, domain-specific modules with machine profile support.
 Modules are opt-in: no development, shell, container, cloud, GUI, or MCP tools are installed unless a host profile explicitly enables them.
 
+The Fish module deploys `templates/fish/starship.toml.j2` to `~/.config/starship.toml`
+(or the path in `STARSHIP_CONFIG`). It hides command duration and the AWS credential
+expiration timer while retaining the AWS profile and region.
+Existing Starship configuration is replaced and backed up; add other settings to the template.
+
 ```text
 launchpad/
 ├── host_vars/           # Machine profiles & overrides (ignored by git except .example files)
@@ -65,6 +70,7 @@ launchpad/
 │
 └── templates/
     ├── fish/config.fish.j2
+    ├── fish/starship.toml.j2
     ├── ghostty/config.j2
     ├── ssh/config.j2
     ├── aws/config.j2

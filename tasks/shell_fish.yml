@@ -35,6 +35,13 @@
     dest: "{{ ansible_facts['user_dir'] }}/.config/fish/config.fish"
     mode: '0644'
 
+- name: Deploy Starship configuration
+  ansible.builtin.template:
+    src: templates/fish/starship.toml.j2
+    dest: "{{ lookup('env', 'STARSHIP_CONFIG') | default(ansible_facts['user_dir'] ~ '/.config/starship.toml', true) }}"
+    mode: '0644'
+    backup: true
+
 - name: Check if Fisher is installed
   ansible.builtin.stat:
     path: "{{ ansible_facts['user_dir'] }}/.config/fish/functions/fisher.fish"

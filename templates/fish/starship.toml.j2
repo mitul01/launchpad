@@ -1,0 +1,13 @@
+# Starship configuration managed by Ansible
+
+format = '$directory$all'
+
+[cmd_duration]
+disabled = true
+
+[aws]
+format = 'on [$symbol($profile )(\($region\) )]($style)'
+
+[kubernetes]
+disabled = false
+format = 'on [$symbol$context( \($namespace\))]($style) '
