@@ -16,11 +16,6 @@ fish_add_path ~/.local/bin
 fish_add_path ~/go/bin
 fish_add_path ~/.krew/bin
 
-# Kubernetes short aliases
-alias k="kubectl"
-alias kx="kubectx"
-alias kn="kubens"
-
 # AWS CLI completion
 if type -q aws_completer
     complete -c aws -f -a '(aws_completer)'

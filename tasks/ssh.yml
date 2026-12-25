@@ -23,6 +23,12 @@
     label: "{{ item.name }}"
   no_log: "{{ item.passphrase is defined }}"
 
+- name: Check if OrbStack SSH config exists
+  ansible.builtin.stat:
+    path: "{{ ansible_facts['user_dir'] }}/.orbstack/ssh/config"
+  register: orbstack_ssh_stat
+  when: ssh_manage_config
+
 - name: Deploy templated ~/.ssh/config
   ansible.builtin.template:
     src: templates/ssh/config.j2

@@ -1,10 +1,21 @@
 ---
 - name: Ensure Fish, Fisher, FZF, and Starship are installed via Homebrew
   community.general.homebrew:
-    name: "{{ item }}"
+    name: "{{ shell_packages }}"
     state: present
-  loop: "{{ shell_packages }}"
-  failed_when: false
+  when: shell_packages is defined and shell_packages | length > 0
+
+- name: Verify Homebrew Fish binary exists before changing login shell
+  ansible.builtin.stat:
+    path: "{{ homebrew_prefix }}/bin/fish"
+  register: fish_bin_stat
+
+- name: Assert Homebrew Fish binary is executable
+  ansible.builtin.assert:
+    that:
+      - fish_bin_stat.stat.exists
+      - fish_bin_stat.stat.executable
+    fail_msg: "Expected executable Fish shell at {{ homebrew_prefix }}/bin/fish before updating /etc/shells."
 
 - name: Ensure Homebrew Fish binary is listed in /etc/shells
   ansible.builtin.lineinfile:
@@ -28,6 +39,7 @@
     - "{{ ansible_facts['user_dir'] }}/.config/fish"
     - "{{ ansible_facts['user_dir'] }}/.config/fish/conf.d"
     - "{{ ansible_facts['user_dir'] }}/.config/fish/functions"
+    - "{{ ansible_facts['user_dir'] }}/.config/fish/completions"
 
 - name: Deploy config.fish template
   ansible.builtin.template:
@@ -42,20 +54,41 @@
     mode: '0644'
     backup: true
 
-- name: Check if Fisher is installed
-  ansible.builtin.stat:
-    path: "{{ ansible_facts['user_dir'] }}/.config/fish/functions/fisher.fish"
-  register: fisher_stat
+- name: Check if Fisher is available in Fish
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/fish"
+      - -c
+      - "type -q fisher"
+  register: fisher_check
+  changed_when: false
+  failed_when: false
 
-- name: Install Fisher plugin manager if missing
-  ansible.builtin.shell: |
-    {{ homebrew_prefix }}/bin/fish -c "curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher"
-  when: not fisher_stat.stat.exists
+- name: Bootstrap Fisher plugin manager if not provided by Homebrew
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/fish"
+      - -c
+      - "curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher"
+  when: fisher_check.rc != 0
 
-- name: Install Fisher plugins
-  ansible.builtin.shell: |
-    {{ homebrew_prefix }}/bin/fish -c "fisher install {{ item }}"
-  loop: "{{ fish_plugins }}"
-  register: fisher_install_result
-  changed_when: "'Installed' in fisher_install_result.stdout"
+- name: Get currently installed Fisher plugins
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/fish"
+      - -c
+      - "fisher list"
+  register: fisher_installed
+  changed_when: false
   when: fish_plugins is defined and fish_plugins | length > 0
+
+- name: Install missing Fisher plugins
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/fish"
+      - -c
+      - "fisher install {{ item }}"
+  loop: "{{ fish_plugins }}"
+  when:
+    - fish_plugins is defined and fish_plugins | length > 0
+    - item | lower not in (fisher_installed.stdout_lines | map('lower') | list)

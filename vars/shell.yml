@@ -6,19 +6,22 @@ shell_packages:
   - fzf
   - starship
 
+# Fisher itself is managed via Homebrew (shell_packages); list only plugins here.
 fish_plugins:
-  - jorgebucaran/fisher
   - PatrickF1/fzf.fish
   - jethrokuan/z
 
 fish_aliases:
   g: "git"
-  k : "kubectl"
+  k: "kubectl"
+  kx: "kubectx"
+  kn: "kubens"
 
 fish_environment_vars:
   EDITOR: "nano"
   VISUAL: "nano"
 
+ghostty_font_cask: "font-jetbrains-mono-nerd-font"
 ghostty_font_family: "JetBrainsMono Nerd Font"
 ghostty_font_size: 13
 ghostty_theme: "Catppuccin Mocha"
