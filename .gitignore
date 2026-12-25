@@ -4,6 +4,3 @@
 # Ansible
 *.retry
 .ansible/
-
-# host_vars
-host_vars/*.yml

@@ -1,0 +1,159 @@
+# Terminal & fish shell
+enable_ghostty: true
+enable_shell: true
+
+# SSH
+enable_ssh: true
+ssh_config_global:
+  User: mitul
+  IdentityFile: ~/.ssh/ldap-pg
+
+ssh_keys:
+  - name: github-mitul01
+    type: ed25519
+  - name: github-pg
+    type: ed25519
+  - name: ldap-pg
+    type: ed25519
+
+ssh_config_hosts:
+# Clone with: git clone git@github-per:<owner>/<repo>.git
+  - host: github-per
+    options:
+      HostName: github.com
+      User: git
+      IdentityFile: ~/.ssh/github-mitul01
+      IdentitiesOnly: true
+
+# Clone with: git clone git@github-pg:<owner>/<repo>.git
+  - host: github-pg
+    options:
+      HostName: github.com
+      User: git
+      IdentityFile: ~/.ssh/github-pg
+      IdentitiesOnly: true
+
+ # AWS
+enable_aws: true
+aws_packages:
+  - awscli
+aws_profiles:
+  - name: "pg-main-admin"
+    region: "ap-southeast-1"
+    output: "json"
+    sso_start_url: "https://propertyguru.awsapps.com/start"
+    sso_region: "ap-southeast-1"
+    sso_account_id: "199699173728"
+    sso_role_name: "PGAdministratorAccess"
+  
+  - name: "pg-main-ro"
+    region: "ap-southeast-1"
+    output: "json"
+    sso_start_url: "https://propertyguru.awsapps.com/start"
+    sso_region: "ap-southeast-1"
+    sso_account_id: "199699173728"
+    sso_role_name: "PGReadOnlyAccess"
+
+aws_default_region: "ap-southeast-1"
+aws_default_output: "json"
+
+# Code Language support
+# Python
+enable_python: true
+python_default_versions:
+  - "3.12"
+
+python_global_tools:
+  - pipx
+
+# Node
+enable_node: false
+node_default_versions:
+  - "24"
+
+node_global_packages:
+  - pnpm
+  - yarn
+  - typescript
+
+# Golang
+enable_go: true
+go_packages:
+  - go@1.27
+  - golangci-lint
+  - gopls
+
+go_global_tools:
+  - "github.com/air-verse/air@latest"
+  - "github.com/go-delve/delve/cmd/dlv@latest"
+
+# IAC / Devops
+# Terraform
+enable_terraform: true
+terraform_default_versions:
+  - "1.17.3"
+
+opentofu_default_versions:
+  - "1.13.11"
+
+terragrunt_default_versions:
+  - "1.2.4"
+
+# Containers
+enable_containers: true
+container_casks:
+  - orbstack
+
+container_packages:
+  - docker-compose
+  - docker-buildx
+  - lazydocker
+  - ctop
+
+# Kubernetes
+enable_k8s: true
+k8s_taps:
+  - fluxcd/tap
+
+k8s_packages:
+  - kubernetes-cli
+  - helm
+  - kubectx
+  - krew
+  - kustomize
+  - kubeconform
+  - fluxcd/tap/flux
+
+k8s_krew_plugins:
+  - stern
+
+# GUI Tools
+enable_gui: true
+gui_casks:
+ - slack
+ - spotify
+ - firefox
+ - visual-studio-code
+ - cloudflare-warp
+ - antigravity
+
+# Utility CLI Tools
+enable_utility: true
+utility_packages:
+  - gh
+  - jq
+  - yq
+  - ripgrep
+  - yamllint
+  - neovim
+  - fresh-editor
+  - bat
+  - conftest
+  - jsonnet
+  - pup
+
+# AI Related tools
+enable_antigravity: true
+
+# VSCODE Settings
+enable_vscode: true
