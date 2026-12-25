@@ -7,4 +7,12 @@ theme = {{ ghostty_theme }}
 window-padding-x = 12
 window-padding-y = 12
 macos-titlebar-style = transparent
+{% if (enable_shell | default(false)) and (
+  ghostty_fish_stat.stat.exists or (
+    'shell' not in ansible_skip_tags and 'fish' not in ansible_skip_tags and (
+      'all' in ansible_run_tags or 'shell' in ansible_run_tags or 'fish' in ansible_run_tags or 'cli' in ansible_run_tags
+    )
+  )
+) %}
 command = {{ homebrew_prefix }}/bin/fish
+{% endif %}

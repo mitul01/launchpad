@@ -1,23 +1,37 @@
 {% macro render_options(options) -%}
-{% for key, value in options.items() %}
+{% for key, value in options.items() if value is not none %}
 {% for v in (value if value is iterable and value is not string and value is not mapping else [value]) %}
     {{ key }} {{ ('yes' if v else 'no') if v is boolean else v }}
 {% endfor %}
 {% endfor %}
 {%- endmacro %}
+{% set auto_includes = (
+  ['~/.orbstack/ssh/config']
+  if (ssh_auto_include_orbstack | default(true)) and (
+    (orbstack_ssh_stat is defined and orbstack_ssh_stat.stat is defined and orbstack_ssh_stat.stat.exists)
+    or ((enable_containers | default(false)) and ('orbstack' in (container_casks | default([]))))
+  )
+  else []
+) %}
+{% set effective_includes = (auto_includes + (ssh_config_includes | default([]))) | unique | list %}
+{% set effective_global = (
+  (ssh_config_default_global | default({}) | combine(ssh_config_global | default({})))
+  if (ssh_merge_global_defaults | default(true))
+  else (ssh_config_global | default({}))
+) %}
 # ~/.ssh/config - Managed by Ansible (Launchpad)
 
-{% for include in ssh_config_includes %}
+{% for include in effective_includes %}
 Include {{ include }}
 {% endfor %}
-{% if ssh_config_includes | length > 0 %}
+{% if effective_includes | length > 0 %}
 
 {% endif %}
 {% for entry in ssh_config_hosts %}
 Host {{ entry.host }}
 {{ render_options(entry.options | default({})) }}
 {% endfor %}
-{% if ssh_config_global | length > 0 %}
+{% if effective_global | length > 0 %}
 Host *
-{{ render_options(ssh_config_global) }}
+{{ render_options(effective_global) }}
 {% endif %}
