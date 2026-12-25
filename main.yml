@@ -23,6 +23,7 @@
     enable_ssh: false
     enable_utility: false
     enable_gui: false
+    enable_vscode: false
     enable_python: false
     enable_node: false
     enable_go: false
@@ -39,6 +40,7 @@
     - vars/ssh.yml
     - vars/utility.yml
     - vars/gui.yml
+    - vars/vscode.yml
     - vars/python.yml
     - vars/node.yml
     - vars/go.yml
@@ -118,6 +120,14 @@
       ansible.builtin.include_tasks: tasks/gui.yml
       when: enable_gui
       tags: [gui, apps]
+
+    - name: Configure VS Code Extensions and Settings
+      ansible.builtin.include_tasks:
+        file: tasks/vscode.yml
+        apply:
+          tags: [vscode, editor, gui]
+      when: enable_vscode
+      tags: [vscode, editor, gui]
 
     - name: Configure Python with uv
       ansible.builtin.include_tasks: tasks/python.yml

@@ -40,6 +40,7 @@ launchpad/
 │   ├── ssh.yml          # ~/.ssh directory, SSH key generation & ~/.ssh/config
 │   ├── utility.yml      # Everyday CLI utilities (git, gh, jq, yq, bat, eza, fzf, etc.)
 │   ├── gui.yml          # GUI apps & developer fonts (Sublime Text, JetBrainsMono)
+│   ├── vscode.yml       # VS Code themes, fonts, extensions & settings
 │   ├── python.yml       # Python toolchain (uv, ruff, pipx, yawsso, Python versions)
 │   ├── node.yml         # Node.js toolchain (fnm, Node versions, pnpm, yarn, typescript)
 │   ├── go.yml           # Go toolchain (go, gopls, golangci-lint, air, delve)
@@ -57,6 +58,7 @@ launchpad/
 │   ├── ssh.yml
 │   ├── utility.yml
 │   ├── gui.yml
+│   ├── vscode.yml
 │   ├── python.yml
 │   ├── node.yml
 │   ├── go.yml
@@ -73,6 +75,7 @@ launchpad/
     ├── fish/starship.toml.j2
     ├── ghostty/config.j2
     ├── ssh/config.j2
+    ├── vscode/settings.json.j2
     ├── aws/config.j2
     └── mcp/mcp.json.j2
 ```
@@ -161,6 +164,7 @@ Filter execution using `--tags` or `--skip-tags`:
 | SSH | `ssh`, `cli` |
 | Utilities | `utility`, `cli` |
 | GUI Apps | `gui`, `apps` |
+| VS Code | `vscode`, `editor`, `gui` |
 | Python | `python`, `dev`, `cli` |
 | Node.js | `node`, `javascript`, `dev`, `cli` |
 | Go | `go`, `dev`, `cli` |

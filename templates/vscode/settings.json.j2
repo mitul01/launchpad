@@ -1,0 +1,12 @@
+{% set appearance_settings = {
+  "workbench.colorTheme": vscode_color_theme,
+  "workbench.iconTheme": vscode_icon_theme,
+  "editor.fontFamily": vscode_font_family,
+  "editor.fontSize": vscode_font_size,
+  "editor.fontWeight": vscode_font_weight,
+  "editor.lineHeight": vscode_line_height,
+  "editor.fontLigatures": vscode_font_ligatures,
+  "terminal.integrated.fontFamily": vscode_terminal_font_family,
+  "terminal.integrated.fontSize": vscode_terminal_font_size
+} %}
+{{ vscode_settings | combine(appearance_settings) | combine(vscode_extra_settings, recursive=True) | to_nice_json }}

@@ -1,0 +1,45 @@
+---
+- name: Build effective VS Code extensions list
+  ansible.builtin.set_fact:
+    vscode_all_extensions: "{{ ([vscode_theme_extension, vscode_icon_extension] + vscode_extensions + vscode_extra_extensions) | select('string') | reject('equalto', '') | unique | list }}"
+
+- name: Ensure VS Code User config directory exists
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/Library/Application Support/Code/User"
+    state: directory
+    mode: "0755"
+
+- name: Deploy VS Code settings.json
+  ansible.builtin.template:
+    src: templates/vscode/settings.json.j2
+    dest: "{{ ansible_facts['user_dir'] }}/Library/Application Support/Code/User/settings.json"
+    mode: "0644"
+    backup: true
+
+- name: Check if VS Code CLI is available
+  ansible.builtin.stat:
+    path: "{{ vscode_cli_path }}"
+  register: vscode_cli_stat
+
+- name: Get currently installed VS Code extensions
+  ansible.builtin.command:
+    argv:
+      - "{{ vscode_cli_path }}"
+      - --list-extensions
+  register: vscode_installed_extensions
+  changed_when: false
+  when:
+    - vscode_cli_stat.stat.exists
+    - vscode_all_extensions | length > 0
+
+- name: Install missing VS Code extensions
+  ansible.builtin.command:
+    argv:
+      - "{{ vscode_cli_path }}"
+      - --install-extension
+      - "{{ item }}"
+  loop: "{{ vscode_all_extensions }}"
+  when:
+    - vscode_cli_stat.stat.exists
+    - vscode_all_extensions | length > 0
+    - item | lower not in (vscode_installed_extensions.stdout_lines | map('lower') | list)
