@@ -1,0 +1,43 @@
+---
+# Example personal workstation profile
+# Copy to host_vars/personal.yml or host_vars/$(hostname -s).yml
+
+# Terminal & shell
+enable_ghostty: true
+enable_shell: true
+
+# Language toolchains
+enable_python: true
+enable_go: true
+enable_node: false
+
+# DevOps & Containers
+enable_terraform: true
+enable_containers: true
+enable_k8s: true
+enable_aws: false
+
+# Secrets, AI & MCP
+enable_bitwarden: true
+enable_antigravity: true
+enable_mcp: false
+
+# Editor, CLI utilities & GUI apps
+enable_vscode: true
+enable_utility: true
+utility_packages:
+  - git
+  - gh
+  - jq
+  - yq
+  - ripgrep
+  - wget
+  - rclone
+
+enable_gui: true
+gui_casks:
+  - visual-studio-code
+  - spotify
+  - firefox
+  - discord
+  - notion

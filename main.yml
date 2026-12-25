@@ -78,28 +78,67 @@
         - (playbook_dir ~ '/host_vars/' ~ profile_name ~ '.yaml') is not file
       tags: [always]
 
+    - name: Resolve machine-specific or profile host_vars file
+      ansible.builtin.set_fact:
+        resolved_profile_file: >-
+          {{ lookup('ansible.builtin.first_found', {
+            'files': (
+              ([
+                'host_vars/' ~ profile_name ~ '.yml',
+                'host_vars/' ~ profile_name ~ '.yaml'
+              ] if profile_name | length > 0 else []) + [
+                'host_vars/' ~ ansible_facts['hostname'] ~ '.yml',
+                'host_vars/' ~ ansible_facts['hostname'] ~ '.yaml',
+                'host_vars/default.yml',
+                'host_vars/default.yaml'
+              ]
+            ),
+            'paths': [playbook_dir]
+          }, errors='ignore') | trim }}
+      tags: [always]
+
     - name: Load machine-specific or profile host_vars
       ansible.builtin.include_vars:
-        file: "{{ item }}"
-      with_first_found:
-        - files:
-            - "host_vars/{{ profile_name }}.yml"
-            - "host_vars/{{ profile_name }}.yaml"
-            - "host_vars/{{ ansible_facts['hostname'] }}.yml"
-            - "host_vars/{{ ansible_facts['hostname'] }}.yaml"
-            - "host_vars/default.yml"
-            - "host_vars/default.yaml"
-          skip: true
+        file: "{{ resolved_profile_file }}"
+      when: resolved_profile_file | length > 0
+      tags: [always]
+
+    - name: Report active host profile
+      ansible.builtin.debug:
+        msg: "Loaded profile: {{ resolved_profile_file | relpath(playbook_dir) }}"
+      when: resolved_profile_file | length > 0
+      tags: [always]
+
+    - name: Fail if no profile matched and no module was explicitly enabled
+      ansible.builtin.fail:
+        msg: >-
+          No host profile matched hostname '{{ ansible_facts['hostname'] }}'.
+          Create host_vars/{{ ansible_facts['hostname'] }}.yml (or host_vars/default.yml),
+          or pass -e profile=<name> / LAUNCHPAD_PROFILE=<name>.
+      when:
+        - resolved_profile_file | length == 0
+        - not (
+            enable_ghostty or enable_shell or enable_ssh or enable_utility or
+            enable_gui or enable_vscode or enable_python or enable_node or
+            enable_go or enable_terraform or enable_containers or enable_k8s or
+            enable_aws or enable_antigravity or enable_bitwarden or enable_mcp
+          )
       tags: [always]
 
   tasks:
     - name: Configure Ghostty Terminal
-      ansible.builtin.include_tasks: tasks/terminal_ghostty.yml
+      ansible.builtin.include_tasks:
+        file: tasks/terminal_ghostty.yml
+        apply:
+          tags: [terminal, ghostty, gui]
       when: enable_ghostty
       tags: [terminal, ghostty, gui]
 
     - name: Configure Fish Shell
-      ansible.builtin.include_tasks: tasks/shell_fish.yml
+      ansible.builtin.include_tasks:
+        file: tasks/shell_fish.yml
+        apply:
+          tags: [shell, fish, cli]
       when: enable_shell
       tags: [shell, fish, cli]
 
@@ -112,12 +151,18 @@
       tags: [ssh, cli]
 
     - name: Configure Utility CLI Tools
-      ansible.builtin.include_tasks: tasks/utility.yml
+      ansible.builtin.include_tasks:
+        file: tasks/utility.yml
+        apply:
+          tags: [utility, cli]
       when: enable_utility
       tags: [utility, cli]
 
     - name: Configure GUI Applications & Fonts
-      ansible.builtin.include_tasks: tasks/gui.yml
+      ansible.builtin.include_tasks:
+        file: tasks/gui.yml
+        apply:
+          tags: [gui, apps]
       when: enable_gui
       tags: [gui, apps]
 
@@ -130,51 +175,81 @@
       tags: [vscode, editor, gui]
 
     - name: Configure Python with uv
-      ansible.builtin.include_tasks: tasks/python.yml
+      ansible.builtin.include_tasks:
+        file: tasks/python.yml
+        apply:
+          tags: [python, dev, cli]
       when: enable_python
       tags: [python, dev, cli]
 
     - name: Configure Node.js with fnm
-      ansible.builtin.include_tasks: tasks/node.yml
+      ansible.builtin.include_tasks:
+        file: tasks/node.yml
+        apply:
+          tags: [node, javascript, dev, cli]
       when: enable_node
       tags: [node, javascript, dev, cli]
 
     - name: Configure Go environment
-      ansible.builtin.include_tasks: tasks/go.yml
+      ansible.builtin.include_tasks:
+        file: tasks/go.yml
+        apply:
+          tags: [go, dev, cli]
       when: enable_go
       tags: [go, dev, cli]
 
     - name: Configure Terraform, OpenTofu, and Terragrunt with tenv
-      ansible.builtin.include_tasks: tasks/terraform.yml
+      ansible.builtin.include_tasks:
+        file: tasks/terraform.yml
+        apply:
+          tags: [terraform, iac, dev, cli]
       when: enable_terraform
       tags: [terraform, iac, dev, cli]
 
     - name: Configure Docker and Container Management
-      ansible.builtin.include_tasks: tasks/containers.yml
+      ansible.builtin.include_tasks:
+        file: tasks/containers.yml
+        apply:
+          tags: [containers, docker, dev]
       when: enable_containers
       tags: [containers, docker, dev]
 
     - name: Configure Kubernetes Toolchain
-      ansible.builtin.include_tasks: tasks/k8s.yml
+      ansible.builtin.include_tasks:
+        file: tasks/k8s.yml
+        apply:
+          tags: [k8s, kubernetes, dev, cli]
       when: enable_k8s
       tags: [k8s, kubernetes, dev, cli]
 
     - name: Configure AWS CLI
-      ansible.builtin.include_tasks: tasks/aws.yml
+      ansible.builtin.include_tasks:
+        file: tasks/aws.yml
+        apply:
+          tags: [aws, cloud, cli]
       when: enable_aws
       tags: [aws, cloud, cli]
 
     - name: Configure Antigravity CLI
-      ansible.builtin.include_tasks: tasks/antigravity.yml
+      ansible.builtin.include_tasks:
+        file: tasks/antigravity.yml
+        apply:
+          tags: [antigravity, cli]
       when: enable_antigravity
       tags: [antigravity, cli]
 
     - name: Configure Bitwarden CLI
-      ansible.builtin.include_tasks: tasks/bitwarden.yml
+      ansible.builtin.include_tasks:
+        file: tasks/bitwarden.yml
+        apply:
+          tags: [bitwarden, cli]
       when: enable_bitwarden
       tags: [bitwarden, cli]
 
     - name: Configure Model Context Protocol (MCP) Servers
-      ansible.builtin.include_tasks: tasks/mcp.yml
+      ansible.builtin.include_tasks:
+        file: tasks/mcp.yml
+        apply:
+          tags: [mcp, ai]
       when: enable_mcp
       tags: [mcp, ai]

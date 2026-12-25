@@ -30,10 +30,15 @@ Existing Starship configuration is replaced and backed up; add other settings to
 
 ```text
 launchpad/
-├── host_vars/           # Machine profiles & overrides (ignored by git except .example files)
+├── files/
+│   └── sudo_askpass.sh  # Non-interactive sudo helper for Homebrew .pkg casks
+│
+├── host_vars/           # Machine profiles & overrides (tracked in git)
 │   ├── README.md
-│   ├── work.yml
-│   └── personal.yml
+│   ├── mac-mini.yml
+│   ├── macbook-pro-m5.yml
+│   ├── work.yml.example
+│   └── personal.yml.example
 │
 ├── vars/
 │   ├── shell.yml        # Fish shell, Fisher plugins, Starship prompt & aliases

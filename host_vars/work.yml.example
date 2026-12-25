@@ -1,0 +1,61 @@
+---
+# Example work workstation profile
+# Copy to host_vars/work.yml or host_vars/$(hostname -s).yml
+
+# Terminal & shell
+enable_ghostty: true
+enable_shell: true
+
+# SSH keys & config
+enable_ssh: true
+ssh_keys:
+  - name: id_ed25519_work
+    type: ed25519
+    comment: "you@company.com"
+
+ssh_config_hosts:
+  - host: github-work
+    options:
+      HostName: github.com
+      User: git
+      IdentityFile: ~/.ssh/id_ed25519_work
+      IdentitiesOnly: true
+
+# Language toolchains
+enable_python: true
+enable_go: true
+enable_node: false
+
+# Cloud, IaC, Containers & Kubernetes
+enable_terraform: true
+enable_containers: true
+enable_k8s: true
+enable_aws: true
+
+aws_profiles:
+  - name: "work-sso"
+    region: "ap-southeast-1"
+    output: "json"
+    sso_start_url: "https://example.awsapps.com/start"
+    sso_region: "ap-southeast-1"
+    sso_account_id: "123456789012"
+    sso_role_name: "ReadOnlyAccess"
+
+# Editor, CLI utilities & GUI apps
+enable_vscode: true
+enable_utility: true
+utility_packages:
+  - gh
+  - jq
+  - yq
+  - ripgrep
+  - yamllint
+  - bat
+
+enable_gui: true
+gui_casks:
+  - visual-studio-code
+  - slack
+  - firefox
+
+enable_antigravity: true
