@@ -1,9 +1,9 @@
 ---
 - name: Ensure Go and development tools are installed via Homebrew
   community.general.homebrew:
-    name: "{{ item }}"
+    name: "{{ go_packages }}"
     state: present
-  loop: "{{ go_packages }}"
+  when: go_packages is defined and go_packages | length > 0
 
 - name: Create GOPATH directory structure
   ansible.builtin.file:
@@ -16,12 +16,27 @@
     - "{{ ansible_facts['user_dir'] }}/go/src"
     - "{{ ansible_facts['user_dir'] }}/go/pkg"
 
-- name: Install global Go CLI tools
-  ansible.builtin.shell: |
-    {{ homebrew_prefix }}/bin/go install {{ item }}
+- name: Check installed Go global CLI binaries
+  ansible.builtin.stat:
+    path: "{{ ansible_facts['user_dir'] }}/go/bin/{{ item.split('@')[0] | basename }}"
+  loop: "{{ go_global_tools }}"
+  loop_control:
+    label: "{{ item }}"
+  register: go_tool_stats
+  when: go_global_tools is defined and go_global_tools | length > 0
+
+- name: Install missing (or upgrade) global Go CLI tools
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/go"
+      - install
+      - "{{ item.item }}"
   environment:
     GOPATH: "{{ ansible_facts['user_dir'] }}/go"
-  loop: "{{ go_global_tools }}"
-  register: go_tools_install
-  changed_when: false
-  when: go_global_tools is defined and go_global_tools | length > 0
+    PATH: "{{ homebrew_prefix }}/bin:/usr/local/bin:{{ ansible_facts['env']['PATH'] }}"
+  loop: "{{ go_tool_stats.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when:
+    - go_global_tools is defined and go_global_tools | length > 0
+    - (not item.stat.exists) or (go_upgrade_global_tools | default(false))
