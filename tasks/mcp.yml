@@ -1,7 +1,0 @@
----
-- name: Deploy MCP server configuration to ~/.gemini/config/mcp_config.json
-  ansible.builtin.template:
-    src: templates/mcp/mcp.json.j2
-    dest: "{{ ansible_facts['user_dir'] }}/.gemini/config/mcp_config.json"
-    mode: '0600'
-    backup: true

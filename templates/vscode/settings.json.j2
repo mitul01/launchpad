@@ -9,4 +9,4 @@
   "terminal.integrated.fontFamily": vscode_terminal_font_family,
   "terminal.integrated.fontSize": vscode_terminal_font_size
 } %}
-{{ vscode_settings | combine(appearance_settings) | combine(vscode_extra_settings, recursive=True) | to_nice_json }}
+{{ appearance_settings | combine(vscode_settings, recursive=True) | combine(vscode_extra_settings, recursive=True) | to_nice_json }}

@@ -17,10 +17,9 @@ enable_containers: true
 enable_k8s: true
 enable_aws: false
 
-# Secrets, AI & MCP
+# Secrets & AI
 enable_bitwarden: true
 enable_antigravity: true
-enable_mcp: false
 
 # Editor, CLI utilities & GUI apps
 enable_vscode: true

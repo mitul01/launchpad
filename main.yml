@@ -34,7 +34,6 @@
     enable_aws: false
     enable_antigravity: false
     enable_bitwarden: false
-    enable_mcp: false
 
   vars_files:
     - vars/shell.yml
@@ -52,7 +51,6 @@
     - vars/aws.yml
     - vars/antigravity.yml
     - vars/bitwarden.yml
-    - vars/mcp.yml
 
   pre_tasks:
     - name: Detect Homebrew prefix
@@ -123,8 +121,7 @@
             enable_ghostty or enable_shell or enable_ssh or enable_git or
             enable_utility or enable_gui or enable_vscode or enable_python or
             enable_node or enable_go or enable_terraform or enable_containers or
-            enable_k8s or enable_aws or enable_antigravity or enable_bitwarden or
-            enable_mcp
+            enable_k8s or enable_aws or enable_antigravity or enable_bitwarden
           )
       tags: [always]
 
@@ -256,11 +253,3 @@
           tags: [bitwarden, cli]
       when: enable_bitwarden
       tags: [bitwarden, cli]
-
-    - name: Configure Model Context Protocol (MCP) Servers
-      ansible.builtin.include_tasks:
-        file: tasks/mcp.yml
-        apply:
-          tags: [mcp, ai]
-      when: enable_mcp
-      tags: [mcp, ai]
