@@ -43,6 +43,7 @@ launchpad/
 ├── vars/
 │   ├── shell.yml        # Fish shell, Fisher plugins, Starship prompt & aliases
 │   ├── ssh.yml          # ~/.ssh directory, SSH key generation & ~/.ssh/config
+│   ├── git.yml          # ~/.gitconfig & directory-scoped Git identities (includeIf)
 │   ├── utility.yml      # Everyday CLI utilities (git, gh, jq, yq, bat, eza, fzf, etc.)
 │   ├── gui.yml          # GUI apps & developer fonts (Sublime Text, JetBrainsMono)
 │   ├── vscode.yml       # VS Code themes, fonts, extensions & settings
@@ -61,6 +62,7 @@ launchpad/
 │   ├── terminal_ghostty.yml
 │   ├── shell_fish.yml
 │   ├── ssh.yml
+│   ├── git.yml
 │   ├── utility.yml
 │   ├── gui.yml
 │   ├── vscode.yml
@@ -80,6 +82,8 @@ launchpad/
     ├── fish/starship.toml.j2
     ├── ghostty/config.j2
     ├── ssh/config.j2
+    ├── git/gitconfig_managed.j2
+    ├── git/profile.gitconfig.j2
     ├── vscode/settings.json.j2
     ├── aws/config.j2
     └── mcp/mcp.json.j2
@@ -167,6 +171,7 @@ Filter execution using `--tags` or `--skip-tags`:
 | Terminal | `terminal`, `ghostty`, `gui` |
 | Shell | `shell`, `fish`, `cli` |
 | SSH | `ssh`, `cli` |
+| Git | `git`, `cli` |
 | Utilities | `utility`, `cli` |
 | GUI Apps | `gui`, `apps` |
 | VS Code | `vscode`, `editor`, `gui` |

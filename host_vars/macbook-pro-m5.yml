@@ -33,6 +33,22 @@ ssh_config_hosts:
       IdentityFile: ~/.ssh/github-pg
       IdentitiesOnly: true
 
+# Git identity & directory-scoped profiles
+enable_git: true
+git_user_name: "mitul01"
+git_user_email: "mitultandon@gmail.com"
+git_profiles:
+  - name: personal
+    gitdir: "~/code/personal/"
+    user_name: "mitul01"
+    user_email: "mitultandon@gmail.com"
+    ssh_key: "~/.ssh/github-mitul01"
+  - name: work
+    gitdir: "~/code/work/"
+    user_name: "Mitul Tandon"
+    user_email: "mitul@propertyguru.tech"
+    ssh_key: "~/.ssh/github-pg"
+
  # AWS
 enable_aws: true
 aws_packages:

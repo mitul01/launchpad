@@ -21,6 +21,7 @@
     enable_ghostty: false
     enable_shell: false
     enable_ssh: false
+    enable_git: false
     enable_utility: false
     enable_gui: false
     enable_vscode: false
@@ -38,6 +39,7 @@
   vars_files:
     - vars/shell.yml
     - vars/ssh.yml
+    - vars/git.yml
     - vars/utility.yml
     - vars/gui.yml
     - vars/vscode.yml
@@ -118,10 +120,11 @@
       when:
         - resolved_profile_file | length == 0
         - not (
-            enable_ghostty or enable_shell or enable_ssh or enable_utility or
-            enable_gui or enable_vscode or enable_python or enable_node or
-            enable_go or enable_terraform or enable_containers or enable_k8s or
-            enable_aws or enable_antigravity or enable_bitwarden or enable_mcp
+            enable_ghostty or enable_shell or enable_ssh or enable_git or
+            enable_utility or enable_gui or enable_vscode or enable_python or
+            enable_node or enable_go or enable_terraform or enable_containers or
+            enable_k8s or enable_aws or enable_antigravity or enable_bitwarden or
+            enable_mcp
           )
       tags: [always]
 
@@ -149,6 +152,14 @@
           tags: [ssh, cli]
       when: enable_ssh
       tags: [ssh, cli]
+
+    - name: Configure Git Identity and Directory Profiles
+      ansible.builtin.include_tasks:
+        file: tasks/git.yml
+        apply:
+          tags: [git, cli]
+      when: enable_git
+      tags: [git, cli]
 
     - name: Configure Utility CLI Tools
       ansible.builtin.include_tasks:
