@@ -35,8 +35,8 @@ ssh_config_hosts:
 
 # Git identity & directory-scoped profiles
 enable_git: true
-git_user_name: "mitul01"
-git_user_email: "mitultandon@gmail.com"
+git_user_name: "mitultandon"
+git_user_email: "mitul@propertyguru.tech"
 git_profiles:
   - name: personal
     gitdir: "~/code/personal/"
@@ -45,7 +45,7 @@ git_profiles:
     ssh_key: "~/.ssh/github-mitul01"
   - name: work
     gitdir: "~/code/work/"
-    user_name: "Mitul Tandon"
+    user_name: "mitultandon"
     user_email: "mitul@propertyguru.tech"
     ssh_key: "~/.ssh/github-pg"
 
