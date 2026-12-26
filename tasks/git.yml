@@ -1,0 +1,54 @@
+---
+- name: Ensure Git is installed via Homebrew
+  community.general.homebrew:
+    name: git
+    state: present
+
+- name: Ensure Git profiles config directory exists
+  ansible.builtin.file:
+    path: "{{ git_profiles_dir }}"
+    state: directory
+    mode: '0700'
+  when: git_profiles is defined and git_profiles | length > 0
+
+- name: Ensure configured Git workspace directories exist
+  ansible.builtin.file:
+    path: "{{ item.gitdir | regex_replace('^~(?=/|$)', ansible_facts['user_dir']) | regex_replace('/+$', '') }}"
+    state: directory
+    mode: '0755'
+  loop: "{{ git_profiles }}"
+  loop_control:
+    label: "{{ item.gitdir }}"
+  when:
+    - git_create_profile_dirs | default(true)
+    - git_profiles is defined and git_profiles | length > 0
+    - item.gitdir is defined and (item.gitdir | trim | length > 0)
+
+- name: Deploy directory-scoped Git profile configs
+  ansible.builtin.template:
+    src: templates/git/profile.gitconfig.j2
+    dest: "{{ git_profiles_dir }}/{{ item.name }}.gitconfig"
+    mode: '0600'
+  loop: "{{ git_profiles }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: git_profiles is defined and git_profiles | length > 0
+
+- name: Update managed Git configuration block in ~/.gitconfig
+  ansible.builtin.blockinfile:
+    path: "{{ ansible_facts['user_dir'] }}/.gitconfig"
+    create: true
+    mode: '0644'
+    backup: true
+    insertafter: EOF
+    marker: "# {mark} ANSIBLE MANAGED BLOCK (launchpad-git)"
+    block: "{{ lookup('ansible.builtin.template', 'templates/git/gitconfig_managed.j2') }}"
+  when: not (git_replace_gitconfig | default(false))
+
+- name: Deploy full ~/.gitconfig template
+  ansible.builtin.template:
+    src: templates/git/gitconfig_managed.j2
+    dest: "{{ ansible_facts['user_dir'] }}/.gitconfig"
+    mode: '0644'
+    backup: true
+  when: git_replace_gitconfig | default(false)

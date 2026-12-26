@@ -1,0 +1,29 @@
+---
+# Global fallback Git identity (optional; overridden inside matched git_profiles directories)
+git_user_name: ""
+git_user_email: ""
+
+# Directory where per-profile Git config snippets are stored
+git_profiles_dir: "{{ ansible_facts['user_dir'] }}/.config/git/profiles"
+
+# Ensure each profile's gitdir folder exists on disk
+git_create_profile_dirs: true
+
+# Manage a delimited block in ~/.gitconfig so external sections (e.g. gh credential helpers,
+# git-lfs) are preserved. Set true to overwrite ~/.gitconfig completely.
+git_replace_gitconfig: false
+
+# Shared global Git settings written before [includeIf] rules
+git_global_config:
+  init:
+    defaultBranch: "main"
+
+# Directory-scoped Git profiles rendered as [includeIf "gitdir/i:<gitdir>/"]
+# Example (set in host_vars):
+# git_profiles:
+#   - name: personal
+#     gitdir: "~/code/personal/"
+#     user_name: "mitul01"
+#     user_email: "mitultandon@gmail.com"
+#     ssh_key: "~/.ssh/github-mitul01"
+git_profiles: []

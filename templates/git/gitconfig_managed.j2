@@ -1,0 +1,26 @@
+{% if (git_user_name | default('') | length > 0) or (git_user_email | default('') | length > 0) %}
+[user]
+{% if git_user_name | default('') | length > 0 %}
+	name = {{ git_user_name }}
+{% endif %}
+{% if git_user_email | default('') | length > 0 %}
+	email = {{ git_user_email }}
+{% endif %}
+
+{% endif %}
+{% for section, values in (git_global_config | default({})).items() %}
+[{{ section }}]
+{% for key, val in values.items() if val is not none %}
+	{{ key }} = {{ ('true' if val else 'false') if val is boolean else val }}
+{% endfor %}
+
+{% endfor %}
+{% for profile in (git_profiles | default([])) %}
+{% set prefix = 'gitdir/i:' if (profile.case_insensitive | default(true)) else 'gitdir:' %}
+{% set normalized_dir = (profile.gitdir | trim).rstrip('/') ~ '/' %}
+[includeIf "{{ prefix }}{{ normalized_dir }}"]
+	path = {{ git_profiles_dir }}/{{ profile.name }}.gitconfig
+{% if not loop.last %}
+
+{% endif %}
+{% endfor %}

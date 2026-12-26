@@ -1,0 +1,30 @@
+# Managed by Ansible (Launchpad) - profile: {{ item.name }}
+{% if (item.user_name | default('') | length > 0) or (item.user_email | default('') | length > 0) or (item.signing_key | default('') | length > 0) %}
+[user]
+{% if item.user_name | default('') | length > 0 %}
+	name = {{ item.user_name }}
+{% endif %}
+{% if item.user_email | default('') | length > 0 %}
+	email = {{ item.user_email }}
+{% endif %}
+{% if item.signing_key | default('') | length > 0 %}
+	signingkey = {{ item.signing_key }}
+{% endif %}
+{% endif %}
+{% if item.ssh_key | default('') | length > 0 %}
+
+[core]
+	sshCommand = ssh -i {{ item.ssh_key }} -o IdentitiesOnly=yes
+{% endif %}
+{% if item.gpg_sign is defined %}
+
+[commit]
+	gpgsign = {{ 'true' if item.gpg_sign else 'false' }}
+{% endif %}
+{% for section, values in (item.extra_config | default({})).items() %}
+
+[{{ section }}]
+{% for key, val in values.items() if val is not none %}
+	{{ key }} = {{ ('true' if val else 'false') if val is boolean else val }}
+{% endfor %}
+{% endfor %}

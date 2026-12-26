@@ -83,3 +83,26 @@ ssh_config_global:
   AddKeysToAgent: true
   UseKeychain: true
 ```
+
+## Git Directory Profiles (`includeIf`)
+
+Enable the Git module to manage `~/.gitconfig` (preserving unmanaged sections such as `gh` credential helpers) and automatically switch `user.name`, `user.email`, and `core.sshCommand` per workspace directory:
+
+```yaml
+enable_git: true
+
+git_user_name: "mitul01"
+git_user_email: "mitultandon@gmail.com"
+
+git_profiles:
+  - name: personal
+    gitdir: "~/code/personal/"
+    user_name: "mitul01"
+    user_email: "mitultandon@gmail.com"
+    ssh_key: "~/.ssh/id_ed25519_personal"
+  - name: work
+    gitdir: "~/code/work/"
+    user_name: "First Last"
+    user_email: "you@company.com"
+    ssh_key: "~/.ssh/id_ed25519_work"
+```
