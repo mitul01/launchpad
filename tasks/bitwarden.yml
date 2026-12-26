@@ -1,12 +1,23 @@
 ---
 - name: Check if Bitwarden CLI (bws) is installed
   ansible.builtin.command:
-    cmd: "which bws"
+    argv:
+      - which
+      - bws
+  environment:
+    PATH: "{{ ansible_facts['user_dir'] }}/.local/bin:{{ homebrew_prefix }}/bin:/usr/local/bin:{{ ansible_facts['env']['PATH'] }}"
   register: bws_check
   changed_when: false
   failed_when: false
 
 - name: Install Bitwarden CLI (bws) via official install script
   ansible.builtin.shell: |
+    set -euo pipefail
+    sudo -n mkdir -p /usr/local/bin 2>/dev/null || true
+    mkdir -p "{{ ansible_facts['user_dir'] }}/.local/bin"
     curl -fsSL {{ bitwarden_install_script_url }} | sh
+  args:
+    executable: /bin/bash
+  environment:
+    PATH: "{{ ansible_facts['user_dir'] }}/.local/bin:{{ homebrew_prefix }}/bin:/usr/local/bin:{{ ansible_facts['env']['PATH'] }}"
   when: bws_check.rc != 0

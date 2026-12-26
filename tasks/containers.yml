@@ -1,15 +1,15 @@
 ---
-- name: Install OrbStack (modern container engine for macOS)
+- name: Install container engines (e.g. OrbStack) via Homebrew Cask
   community.general.homebrew_cask:
     name: "{{ item }}"
     state: present
     accept_external_apps: true
     install_options: "force"
   loop: "{{ container_casks }}"
-  ignore_errors: true
+  when: container_casks is defined and container_casks | length > 0
 
 - name: Install Docker CLI utilities and terminal tools
   community.general.homebrew:
-    name: "{{ item }}"
+    name: "{{ container_packages }}"
     state: present
-  loop: "{{ container_packages }}"
+  when: container_packages is defined and container_packages | length > 0

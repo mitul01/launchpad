@@ -1,12 +1,15 @@
 ---
 - name: Unlink legacy conflicting Terraform/OpenTofu version managers
   ansible.builtin.command:
-    cmd: "{{ homebrew_prefix }}/bin/brew unlink {{ item }}"
+    argv:
+      - "{{ homebrew_prefix }}/bin/brew"
+      - unlink
+      - "{{ item }}"
   loop:
     - tfenv
     - tofuenv
   register: unlink_result
-  changed_when: false
+  changed_when: "'Unlinking' in (unlink_result.stdout | default(''))"
   failed_when: false
 
 - name: Add IaC Homebrew taps
@@ -18,42 +21,67 @@
 
 - name: Ensure tenv and IaC linting tools are installed via Homebrew
   community.general.homebrew:
-    name: "{{ item }}"
+    name: "{{ iac_packages }}"
     state: present
-  loop: "{{ iac_packages }}"
+  when: iac_packages is defined and iac_packages | length > 0
 
 - name: Create Fish completions directory
   ansible.builtin.file:
     path: "{{ ansible_facts['user_dir'] }}/.config/fish/completions"
     state: directory
     mode: '0755'
+  when: enable_shell | default(false)
 
 - name: Generate Fish completions for tenv
-  ansible.builtin.shell: |
-    {{ homebrew_prefix }}/bin/tenv completion fish > {{ ansible_facts['user_dir'] }}/.config/fish/completions/tenv.fish
-  args:
-    creates: "{{ ansible_facts['user_dir'] }}/.config/fish/completions/tenv.fish"
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/tenv"
+      - completion
+      - fish
+  register: tenv_fish_completion
+  changed_when: false
+  when:
+    - enable_shell | default(false)
+    - "'tenv' in (iac_packages | default([]))"
+
+- name: Write Fish completions for tenv
+  ansible.builtin.copy:
+    content: "{{ tenv_fish_completion.stdout }}\n"
+    dest: "{{ ansible_facts['user_dir'] }}/.config/fish/completions/tenv.fish"
+    mode: '0644'
+  when:
+    - enable_shell | default(false)
+    - tenv_fish_completion is not skipped
 
 - name: Pre-install default Terraform versions using tenv
-  ansible.builtin.shell: |
-    {{ homebrew_prefix }}/bin/tenv tf install {{ item }}
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/tenv"
+      - tf
+      - install
+      - "{{ item }}"
+    creates: "{{ ansible_facts['user_dir'] }}/.tenv/Terraform/{{ item }}"
   loop: "{{ terraform_default_versions }}"
-  register: tenv_tf_install
-  changed_when: false
   when: terraform_default_versions is defined and terraform_default_versions | length > 0
 
 - name: Pre-install default OpenTofu versions using tenv
-  ansible.builtin.shell: |
-    {{ homebrew_prefix }}/bin/tenv tofu install {{ item }}
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/tenv"
+      - tofu
+      - install
+      - "{{ item }}"
+    creates: "{{ ansible_facts['user_dir'] }}/.tenv/OpenTofu/{{ item }}"
   loop: "{{ opentofu_default_versions }}"
-  register: tenv_tofu_install
-  changed_when: false
   when: opentofu_default_versions is defined and opentofu_default_versions | length > 0
 
 - name: Pre-install default Terragrunt versions using tenv
-  ansible.builtin.shell: |
-    {{ homebrew_prefix }}/bin/tenv tg install {{ item }}
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/tenv"
+      - tg
+      - install
+      - "{{ item }}"
+    creates: "{{ ansible_facts['user_dir'] }}/.tenv/Terragrunt/{{ item }}"
   loop: "{{ terragrunt_default_versions }}"
-  register: tenv_tg_install
-  changed_when: false
   when: terragrunt_default_versions is defined and terragrunt_default_versions | length > 0

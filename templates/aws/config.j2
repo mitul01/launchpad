@@ -1,6 +1,6 @@
 # ~/.aws/config - Managed by Ansible (Launchpad)
 
-{% for profile in aws_profiles %}
+{% for profile in (aws_profiles | default([])) %}
 {% if profile.name == 'default' %}
 [default]
 {% else %}

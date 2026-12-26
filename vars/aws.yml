@@ -1,10 +1,15 @@
 ---
+aws_taps:
+  - aws/tap
+
 aws_packages:
   - awscli
   - eksctl
   - aws/tap/eks-node-viewer
 
 aws_casks: []
+
+aws_profiles: []
 
 aws_default_region: "us-east-1"
 aws_default_output: "json"

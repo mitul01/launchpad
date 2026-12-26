@@ -1,12 +1,21 @@
 ---
 - name: Check if Antigravity CLI (agy) is installed
   ansible.builtin.command:
-    cmd: "which agy"
+    argv:
+      - which
+      - agy
+  environment:
+    PATH: "{{ ansible_facts['user_dir'] }}/.local/bin:{{ homebrew_prefix }}/bin:/usr/local/bin:{{ ansible_facts['env']['PATH'] }}"
   register: agy_check
   changed_when: false
   failed_when: false
 
 - name: Install Antigravity CLI (agy) via official install script
   ansible.builtin.shell: |
+    set -euo pipefail
     curl -fsSL {{ antigravity_install_script_url }} | bash
+  args:
+    executable: /bin/bash
+  environment:
+    PATH: "{{ ansible_facts['user_dir'] }}/.local/bin:{{ homebrew_prefix }}/bin:/usr/local/bin:{{ ansible_facts['env']['PATH'] }}"
   when: agy_check.rc != 0

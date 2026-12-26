@@ -9,32 +9,92 @@
     path: "{{ ansible_facts['user_dir'] }}/.config/fish/completions"
     state: directory
     mode: '0755'
+  when: enable_shell | default(false)
 
 - name: Generate Fish completions for fnm
-  ansible.builtin.shell: |
-    {{ homebrew_prefix }}/bin/fnm completions --shell fish > {{ ansible_facts['user_dir'] }}/.config/fish/completions/fnm.fish
-  args:
-    creates: "{{ ansible_facts['user_dir'] }}/.config/fish/completions/fnm.fish"
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/fnm"
+      - completions
+      - --shell
+      - fish
+  register: fnm_fish_completion
+  changed_when: false
+  when: enable_shell | default(false)
+
+- name: Write Fish completions for fnm
+  ansible.builtin.copy:
+    content: "{{ fnm_fish_completion.stdout }}\n"
+    dest: "{{ ansible_facts['user_dir'] }}/.config/fish/completions/fnm.fish"
+    mode: '0644'
+  when:
+    - enable_shell | default(false)
+    - fnm_fish_completion is not skipped
 
 - name: Install Node.js default versions using fnm
-  ansible.builtin.shell: |
-    {{ homebrew_prefix }}/bin/fnm install {{ item }}
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/fnm"
+      - install
+      - "{{ item | string }}"
   loop: "{{ node_default_versions }}"
   register: fnm_install_result
   changed_when: "'Installing' in fnm_install_result.stdout or 'Installing' in fnm_install_result.stderr"
+  when: node_default_versions is defined and node_default_versions | length > 0
 
 - name: Set default Node.js version in fnm
-  ansible.builtin.shell: |
-    {{ homebrew_prefix }}/bin/fnm default {{ node_default_versions[0] }}
-  register: fnm_default_result
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/fnm"
+      - default
+      - "{{ node_default_versions[0] | string }}"
   changed_when: false
+  when: node_default_versions is defined and node_default_versions | length > 0
 
-- name: Install global Node packages (pnpm, yarn, typescript)
-  ansible.builtin.shell: |
-    "{{ homebrew_prefix }}/bin/fnm" exec --using "{{ node_default_versions[0] }}" npm install -g {{ item }}
-  args:
-    executable: /bin/bash
+- name: Query currently installed global Node packages
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/fnm"
+      - exec
+      - --using
+      - "{{ node_default_versions[0] | string }}"
+      - npm
+      - list
+      - -g
+      - --depth=0
+      - --json
+  register: npm_global_list
+  changed_when: false
+  failed_when: false
+  when:
+    - node_default_versions is defined and node_default_versions | length > 0
+    - node_global_packages is defined and node_global_packages | length > 0
+
+- name: Parse installed global Node package names
+  ansible.builtin.set_fact:
+    npm_installed_packages: >-
+      {{
+        ((npm_global_list.stdout | default('{}') | from_json).get('dependencies', {})).keys() | list
+        if (npm_global_list is not skipped and (npm_global_list.stdout | default('') | trim) | length > 0)
+        else []
+      }}
+  when:
+    - node_default_versions is defined and node_default_versions | length > 0
+    - node_global_packages is defined and node_global_packages | length > 0
+
+- name: Install missing global Node packages
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/fnm"
+      - exec
+      - --using
+      - "{{ node_default_versions[0] | string }}"
+      - npm
+      - install
+      - -g
+      - "{{ item }}"
   loop: "{{ node_global_packages }}"
-  register: npm_global_install
-  changed_when: "'added' in npm_global_install.stdout"
-  when: node_global_packages is defined and node_global_packages | length > 0
+  when:
+    - node_default_versions is defined and node_default_versions | length > 0
+    - node_global_packages is defined and node_global_packages | length > 0
+    - (item | regex_replace('(?<=.)@.*$', '')) not in (npm_installed_packages | default([]))

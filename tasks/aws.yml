@@ -1,11 +1,18 @@
 ---
-- name: Install AWS CLI via Homebrew
-  community.general.homebrew:
+- name: Add AWS Homebrew taps
+  community.general.homebrew_tap:
     name: "{{ item }}"
     state: present
-  loop: "{{ aws_packages }}"
+  loop: "{{ aws_taps }}"
+  when: aws_taps is defined and aws_taps | length > 0
 
-- name: Install AWS Session Manager plugin via Homebrew Cask
+- name: Install AWS CLI tools via Homebrew
+  community.general.homebrew:
+    name: "{{ aws_packages }}"
+    state: present
+  when: aws_packages is defined and aws_packages | length > 0
+
+- name: Install AWS casks (e.g. Session Manager plugin) via Homebrew Cask
   community.general.homebrew_cask:
     name: "{{ item }}"
     state: present
@@ -13,14 +20,13 @@
     install_options: "force"
   loop: "{{ aws_casks }}"
   when: aws_casks is defined and aws_casks | length > 0
-  become: true
-  ignore_errors: true
 
 - name: Ensure ~/.aws configuration directory exists
   ansible.builtin.file:
     path: "{{ ansible_facts['user_dir'] }}/.aws"
     state: directory
     mode: '0700'
+  when: aws_profiles is defined and aws_profiles | length > 0
 
 - name: Deploy templated ~/.aws/config
   ansible.builtin.template:
@@ -28,3 +34,4 @@
     dest: "{{ ansible_facts['user_dir'] }}/.aws/config"
     mode: '0600'
     backup: true
+  when: aws_profiles is defined and aws_profiles | length > 0

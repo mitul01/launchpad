@@ -7,3 +7,5 @@ go_packages:
 go_global_tools:
   - "github.com/air-verse/air@latest"
   - "github.com/go-delve/delve/cmd/dlv@latest"
+
+go_upgrade_global_tools: false

@@ -6,13 +6,11 @@
   loop: "{{ k8s_taps }}"
   when: k8s_taps is defined and k8s_taps | length > 0
 
-
 - name: Install Kubernetes CLI tools via Homebrew
   community.general.homebrew:
-    name: "{{ item }}"
+    name: "{{ k8s_packages }}"
     state: present
-  loop: "{{ k8s_packages }}"
-
+  when: k8s_packages is defined and k8s_packages | length > 0
 
 - name: Install Kubernetes GUI applications
   community.general.homebrew_cask:
@@ -22,31 +20,79 @@
     install_options: "force"
   loop: "{{ k8s_casks }}"
   when: k8s_casks is defined and k8s_casks | length > 0
-  ignore_errors: true
 
-
-- name: Install Krew plugins
-  ansible.builtin.shell: |
-    PATH="{{ ansible_facts['user_dir'] }}/.krew/bin:$PATH" {{ homebrew_prefix }}/bin/kubectl krew install {{ item }}
-  loop: "{{ k8s_krew_plugins }}"
-  register: krew_install_result
+- name: Get currently installed Krew plugins
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/kubectl"
+      - krew
+      - list
+  environment:
+    PATH: "{{ ansible_facts['user_dir'] }}/.krew/bin:{{ homebrew_prefix }}/bin:/usr/local/bin:{{ ansible_facts['env']['PATH'] }}"
+  register: krew_installed
   changed_when: false
+  failed_when: false
   when: k8s_krew_plugins is defined and k8s_krew_plugins | length > 0
+
+- name: Install missing Krew plugins
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/kubectl"
+      - krew
+      - install
+      - "{{ item }}"
+  environment:
+    PATH: "{{ ansible_facts['user_dir'] }}/.krew/bin:{{ homebrew_prefix }}/bin:/usr/local/bin:{{ ansible_facts['env']['PATH'] }}"
+  loop: "{{ k8s_krew_plugins }}"
+  when:
+    - k8s_krew_plugins is defined and k8s_krew_plugins | length > 0
+    - item not in (krew_installed.stdout_lines | default([]))
 
 - name: Create Fish completion directory
   ansible.builtin.file:
     path: "{{ ansible_facts['user_dir'] }}/.config/fish/completions"
     state: directory
     mode: '0755'
+  when: enable_shell | default(false)
 
 - name: Generate Fish completions for kubectl
-  ansible.builtin.shell: |
-    {{ homebrew_prefix }}/bin/kubectl completion fish > {{ ansible_facts['user_dir'] }}/.config/fish/completions/kubectl.fish
-  args:
-    creates: "{{ ansible_facts['user_dir'] }}/.config/fish/completions/kubectl.fish"
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/kubectl"
+      - completion
+      - fish
+  register: kubectl_fish_completion
+  changed_when: false
+  when:
+    - enable_shell | default(false)
+    - "'kubernetes-cli' in (k8s_packages | default([]))"
+
+- name: Write Fish completions for kubectl
+  ansible.builtin.copy:
+    content: "{{ kubectl_fish_completion.stdout }}\n"
+    dest: "{{ ansible_facts['user_dir'] }}/.config/fish/completions/kubectl.fish"
+    mode: '0644'
+  when:
+    - enable_shell | default(false)
+    - kubectl_fish_completion is not skipped
 
 - name: Generate Fish completions for helm
-  ansible.builtin.shell: |
-    {{ homebrew_prefix }}/bin/helm completion fish > {{ ansible_facts['user_dir'] }}/.config/fish/completions/helm.fish
-  args:
-    creates: "{{ ansible_facts['user_dir'] }}/.config/fish/completions/helm.fish"
+  ansible.builtin.command:
+    argv:
+      - "{{ homebrew_prefix }}/bin/helm"
+      - completion
+      - fish
+  register: helm_fish_completion
+  changed_when: false
+  when:
+    - enable_shell | default(false)
+    - "'helm' in (k8s_packages | default([]))"
+
+- name: Write Fish completions for helm
+  ansible.builtin.copy:
+    content: "{{ helm_fish_completion.stdout }}\n"
+    dest: "{{ ansible_facts['user_dir'] }}/.config/fish/completions/helm.fish"
+    mode: '0644'
+  when:
+    - enable_shell | default(false)
+    - helm_fish_completion is not skipped
