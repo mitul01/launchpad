@@ -21,7 +21,7 @@ This command automatically:
 ## Category-Based Architecture
 
 Launchpad is organized into clean, domain-specific modules with machine profile support.
-Modules are opt-in: no development, shell, container, cloud, GUI, or MCP tools are installed unless a host profile explicitly enables them.
+Modules are opt-in: no development, shell, container, cloud, or GUI tools are installed unless a host profile explicitly enables them.
 
 The Fish module deploys `templates/fish/starship.toml.j2` to `~/.config/starship.toml`
 (or the path in `STARSHIP_CONFIG`). It hides command duration and the AWS credential
@@ -55,8 +55,7 @@ launchpad/
 │   ├── k8s.yml          # K8s toolchain (kubectl, helm, k9s, kubectx, krew plugins, argocd)
 │   ├── aws.yml          # AWS CLI v2, SSM plugin, 1Password CLI, PropertyGuru SSO profiles
 │   ├── antigravity.yml  # Antigravity CLI (agy) installation & setup
-│   ├── bitwarden.yml    # Bitwarden CLI (bws) installation
-│   └── mcp.yml          # MCP server settings (GitHub, Jira, Confluence, Datadog, Steampipe)
+│   └── bitwarden.yml    # Bitwarden CLI (bws) installation
 │
 ├── tasks/
 │   ├── terminal_ghostty.yml
@@ -74,8 +73,7 @@ launchpad/
 │   ├── k8s.yml
 │   ├── aws.yml
 │   ├── antigravity.yml
-│   ├── bitwarden.yml
-│   └── mcp.yml
+│   └── bitwarden.yml
 │
 └── templates/
     ├── fish/config.fish.j2
@@ -85,8 +83,7 @@ launchpad/
     ├── git/gitconfig_managed.j2
     ├── git/profile.gitconfig.j2
     ├── vscode/settings.json.j2
-    ├── aws/config.j2
-    └── mcp/mcp.json.j2
+    └── aws/config.j2
 ```
 
 ## Local Usage
@@ -184,4 +181,3 @@ Filter execution using `--tags` or `--skip-tags`:
 | AWS | `aws`, `cloud`, `cli` |
 | Antigravity | `antigravity`, `cli` |
 | Bitwarden | `bitwarden`, `cli` |
-| MCP | `mcp`, `ai` |

@@ -93,14 +93,6 @@ enable_bitwarden: true
 # AI Related tools
 enable_antigravity: true
 
-enable_mcp: true
-# Github MCP
-mcp_enable_github: true
-mcp_github_token: "{{ lookup('env', 'GITHUB_TOKEN') | default('', true) }}"
-# Notion MCP
-mcp_enable_notion: true
-mcp_notion_api_token: "{{ lookup('env', 'NOTION_API_TOKEN') | default('', true) }}"
-
 # Adhoc command line utility tools 
 enable_utility: true
 utility_taps:

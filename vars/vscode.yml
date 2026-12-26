@@ -1,21 +1,28 @@
 ---
+# VS Code Application & Font Casks
+vscode_cask: "visual-studio-code"
+vscode_font_cask: "font-jetbrains-mono-nerd-font"
+
 # VS Code CLI
 vscode_cli_path: "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
 
 # Modular Theme & Icons (override individually in host_vars)
 vscode_theme_extension: "Qvist.jetbrains-new-ui-dark-theme"
-vscode_color_theme: "JetBrains New UI Dark"
+vscode_color_theme: "JetBrains New UI Dark Theme"
 vscode_icon_extension: "chadalen.vscode-jetbrains-icon-theme"
-vscode_icon_theme: "jetbrains-icon-theme"
+vscode_icon_theme: "vscode-jetbrains-icon-theme-2023-dark"
 
 # Modular Font & Typography (override individually in host_vars)
-vscode_font_family: "'SF Mono', 'JetBrainsMono Nerd Font', 'JetBrains Mono', Menlo, monospace"
+vscode_font_family: "'JetBrainsMono Nerd Font', 'SF Mono', 'JetBrains Mono', Menlo, monospace"
 vscode_font_size: 12
 vscode_font_weight: "400"
 vscode_line_height: 1.5
 vscode_font_ligatures: false
-vscode_terminal_font_family: "'SF Mono', 'JetBrainsMono Nerd Font', monospace"
+vscode_terminal_font_family: "'JetBrainsMono Nerd Font', 'SF Mono', Menlo, monospace"
 vscode_terminal_font_size: 10
+
+# Whether to merge managed settings into existing settings.json (false = replace file)
+vscode_merge_existing_settings: true
 
 # Extensions (override vscode_extensions or append via vscode_extra_extensions)
 vscode_extensions:
@@ -29,6 +36,7 @@ vscode_extensions:
   # Go & Python
   - golang.go
   - ms-python.python
+  - charliermarsh.ruff
 
   # General
   - editorconfig.editorconfig
@@ -52,6 +60,7 @@ vscode_settings:
     editor.defaultFormatter: "golang.go"
   "[python]":
     editor.tabSize: 4
+    editor.defaultFormatter: "charliermarsh.ruff"
   "[terraform]":
     editor.defaultFormatter: "hashicorp.terraform"
   "[jsonnet]":
